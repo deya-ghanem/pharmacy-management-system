@@ -188,8 +188,10 @@ namespace PharmacyManagementSystem
             }
         }
 
+
         private void BtnCreateSale_Click(object sender, RoutedEventArgs e)
         {
+            txtSaleStatus.Text = "";
             if (cmbMedicine.SelectedItem is not Medicine selected)
             {
                 MessageBox.Show("Select a medicine.");
@@ -205,18 +207,29 @@ namespace PharmacyManagementSystem
 
             try
             {
-                Database.CreateSale(selected.Id, quantity);
+                // Save medicine details before refreshing the list
+                string medicineName = selected.Name;
+                decimal unitPrice = selected.Price;
+                decimal total = unitPrice * quantity;
 
-                decimal total = selected.Price * quantity;
+                Database.CreateSale(selected.Id, quantity);
 
                 LoadMedicines();
 
                 txtSaleQuantity.Clear();
-
+                
                 txtSaleStatus.Text =
-                    $"Sale completed successfully!\nTotal: {total:F2}";
+                    $"Sale completed successfully!\n" +
+                    $"Medicine: {medicineName}\n" +
+                    $"Quantity: {quantity}\n" +
+                    $"Unit Price: {unitPrice:F2}\n" +
+                    $"Total: {total:F2}";
 
-                MessageBox.Show("Sale saved and stock updated.");
+                MessageBox.Show(
+                    $"Sale saved and stock updated.\n\n" +
+                    $"Medicine: {medicineName}\n" +
+                    $"Quantity: {quantity}\n" +
+                    $"Total: {total:F2}");
             }
             catch (Exception ex)
             {
@@ -224,6 +237,7 @@ namespace PharmacyManagementSystem
                 MessageBox.Show("Sale failed: " + ex.Message);
             }
         }
+
 
         private void ClearFields()
         {
