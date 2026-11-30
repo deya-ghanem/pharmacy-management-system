@@ -1,56 +1,89 @@
 # Pharmacy Management System
 
-## Project Description
+## 1. Project Description
 
-The Pharmacy Management System is a Windows desktop application designed to help pharmacies manage their daily operations through one organized and user-friendly system.
+The Pharmacy Management System is a Windows desktop application developed to help pharmacies manage their daily operations through one organized and user-friendly system.
 
-The system aims to make pharmacy operations faster and more efficient, especially when searching for medicines, checking their availability, completing sales, and managing inventory.
+The application supports medicine management, inventory control, and sales operations. It allows pharmacy employees to search for medicines, view their details, manage stock, and complete sales while keeping the data stored locally in an SQLite database.
 
-## Objective
+## 2. Project Objectives
 
-The main objective of this project is to develop a fast, organized, and easy-to-use pharmacy management system that brings the main pharmacy operations together in one application.
+The main objective is to develop a reliable, organized, and easy-to-use pharmacy management system that brings essential pharmacy operations together in one application.
 
-The system will help pharmacists and pharmacy employees manage medicines, inventory, sales, purchases, suppliers, customers or patients, users, and reports.
+The project focuses on:
 
-## Target Users
+- Simplifying medicine and inventory management.
+- Supporting efficient medicine searches.
+- Processing sales and updating stock automatically.
+- Maintaining consistent data through SQLite transactions.
+- Providing a foundation for future pharmacy management features.
 
-The main target users are:
+## 3. Target Users
+
+The intended users are:
 
 - Pharmacists
 - Pharmacy Employees
 - Administrators
 
-Each user type will have different permissions according to their responsibilities.
+User authentication and role-based permissions are planned for a future development stage.
 
-## Selected Technologies
+## 4. Selected Technologies
 
-- **Platform:** Windows Desktop
-- **Programming Language:** C#
-- **GUI Framework:** WPF
-- **Runtime:** Modern .NET
-- **Database:** SQLite
-- **Version Control:** Git and GitHub
+| Component | Technology |
+|---|---|
+| Platform | Windows Desktop |
+| Programming Language | C# |
+| GUI Framework | WPF |
+| Target Framework | .NET 11 (`net11.0-windows`) |
+| Database | SQLite |
+| Data Provider | Microsoft.Data.Sqlite 11.0.0 |
+| Version Control | Git and GitHub |
+| IDE | Visual Studio 2022 or later |
 
-These technologies are the current proposed baseline for the project and may be reassessed if requirements change.
+## 5. Implemented Features
 
-## Implemented Features
+### 5.1 Medicine Management
 
-The following functionality is currently implemented and demonstrated:
-
-- Search medicines by name or barcode.
-- View medicine details, including price, quantity, and expiry date.
 - Add new medicine records.
 - Update existing medicine records.
 - Delete medicine records.
+- Search medicines by name or barcode.
+- Display medicine details, including price, quantity, and expiry date.
 - Validate medicine input fields.
-- Create a sale by selecting a medicine and entering a quantity.
-- Calculate the sale total based on the medicine price and quantity.
-- Save sales and sale-item records in SQLite.
-- Automatically update medicine stock after a successful sale.
-- Reject invalid sale quantities and sales exceeding available stock.
-- Use SQLite transactions during the sale workflow.
+- Prevent duplicate barcodes through a database uniqueness constraint.
+- Clear input fields and selected records.
 
-## Planned Features
+### 5.2 Sales Management
+
+- Select a medicine from the available inventory.
+- Enter the required sale quantity.
+- Calculate the total sale price automatically.
+- Save sales and sale-item records in SQLite.
+- Display sale confirmation and transaction details.
+- Reject invalid quantities.
+- Prevent sales exceeding available stock.
+
+### 5.3 Inventory Management
+
+- Update medicine stock automatically after successful sales.
+- Maintain stock quantities in the SQLite database.
+- Preserve inventory changes after application restart.
+- Use database transactions to maintain consistency during the sales workflow.
+
+## 6. Project Scope
+
+### In Scope
+
+- Windows desktop application.
+- Medicine search and information management.
+- Medicine CRUD operations.
+- Sales processing.
+- Inventory updates.
+- SQLite data persistence.
+- Basic input validation and error handling.
+
+### Planned Features
 
 The following features remain part of the future development scope:
 
@@ -61,122 +94,259 @@ The following features remain part of the future development scope:
 - Low-stock and expiry alerts.
 - Sales and inventory reports.
 - Backup and restore functionality.
-- Additional systematic testing and performance evaluation.
-
-## Scope
-
-### In Scope
-
-- Windows desktop application.
-- Medicine search and information management.
-- Sales and inventory management.
-- Basic stock alerts and reports.
+- Additional performance and usability evaluation.
 
 ### Out of Scope
 
 - AI-based demand forecasting.
 - Online pharmacy and e-commerce functionality.
-- External integrations with healthcare systems.
+- External healthcare system integrations.
 - Cross-platform support in the initial version.
 
-## Current Status
+## 7. System Architecture
 
-The project has progressed from the initial Week 4 medicine-search prototype to a working Week 5 core application.
+The current implementation consists of the following components:
 
-Completed milestones:
-
-- Project definition, scope, and requirements documented.
-- Initial architecture and technical design documented in Week 3.
-- Week 4: SQLite integration and medicine search by name or barcode.
-- Week 5 Stage 2: Medicine management operations, including add, update, delete, and search.
-- Week 5 Stage 3: Sales workflow integrated with SQLite inventory updates.
-- Medicine model separated into its own Models module.
-- Database operations organized in the Database class.
-- Input validation and error handling added to the main workflows.
-- Development records and screenshot evidence added under `docs/Week5/`.
-
-The application has passed the basic manual demonstrations performed during Week 5. Comprehensive testing, performance evaluation, and validation under broader conditions are planned for Week 6.
-
-## System Architecture
-
-The application currently uses:
-
-- **Presentation Layer:** WPF interface implemented in MainWindow.xaml.
-- **UI Coordination:** MainWindow.xaml.cs handles interface events, user input, and coordination of operations.
-- **Medicine Model:** Models/Medicine.cs represents medicine records.
-- **Data Access Layer:** Data/Database.cs handles SQLite initialization, medicine CRUD operations, and sales persistence.
+- **Presentation Layer:** WPF interface implemented in `MainWindow.xaml`.
+- **UI Coordination:** `MainWindow.xaml.cs` handles interface events, user input, and coordination of application operations.
+- **Medicine Model:** `Models/Medicine.cs` represents medicine records.
+- **Data Access Layer:** `Data/Database.cs` handles SQLite initialization, medicine CRUD operations, and sales persistence.
 - **Database:** SQLite stores medicine records, sales, and sale items.
 
 The current implementation does not yet contain separate Application Services or Domain Logic layers. Some validation and workflow coordination remain in the window code-behind and database component. These layers may be introduced in a future refactoring stage.
 
-The sale workflow uses a database transaction to record the sale, store its items, and update medicine stock. If the operation fails, the transaction is rolled back.
+### Sales Transaction Workflow
 
-The proposed architecture consists of four logical layers:
+The sales workflow uses an SQLite database transaction to:
 
-- **Presentation Layer:** Provides the user interface for medicine search, sales, and inventory management.
-- **Application Services Layer:** Coordinates application use cases and validation.
-- **Domain Logic Layer:** Applies business rules, validates sale quantities, checks stock availability, and calculates totals.
-- **Data Access Layer:** Handles database queries, persistence, and transaction management.
+1. Validate the requested sale quantity.
+2. Check medicine stock availability.
+3. Insert the sale record.
+4. Insert the corresponding sale-item record.
+5. Update the medicine quantity.
+6. Commit the transaction.
 
-SQLite stores medicine, sales, sale-item, and user records locally. During a sale, the system is designed to save the sale details and update stock within a single transaction. If the operation fails, the transaction should be rolled back to prevent inconsistent inventory data.
+If an operation fails, the transaction is rolled back to prevent inconsistent inventory data.
 
-### Design Artifacts
+## 8. Development Progress
 
-- **Architecture Diagram:** `docs/design/architecture.png`
-- **Editable Architecture Diagram:** `docs/design/architecture-source.drawio`
-- **Technical Decisions:** `docs/design/design-decisions.md`
-- **Component Interfaces:** `docs/design/component-interfaces.md`
-- **Sale Flow:** `docs/design/sale-flow.md`
-- **Week 3 Progress Log:** `docs/weekly-progress/week03.md`
+The project has progressed through the following development stages.
 
-### Initial Deployment Scope
+### Week 3 — Initial System Design
 
-The initial version targets one Windows computer in a pharmacy. External APIs, cloud dependencies, and multi-branch synchronization are outside the initial scope.
+- Defined the project scope and requirements.
+- Prepared the initial architecture and technical design.
+- Documented technical decisions and component interfaces.
+- Prepared the initial sale workflow design.
 
-The architecture represents the proposed design. The full application is not claimed to be implemented at this stage.
-## Launch Instructions
+### Week 4 — Database Integration and Medicine Search
+
+- Integrated SQLite into the application.
+- Implemented medicine search by name and barcode.
+- Connected the medicine interface to the database.
+
+### Week 5 — Core Application Development
+
+- Implemented medicine management operations.
+- Added medicine creation, updating, and deletion.
+- Integrated the sales workflow with SQLite.
+- Implemented automatic inventory updates after successful sales.
+- Separated the Medicine model into its own module.
+- Organized database operations in the Database class.
+- Added input validation and error handling.
+
+### Week 6 — System Testing and Validation
+
+- Prepared and executed 20 functional test cases.
+- Tested medicine management operations.
+- Tested sales and inventory workflows.
+- Tested input validation and error handling.
+- Tested duplicate barcode rejection.
+- Tested the Clear Fields functionality.
+- Inspected SQLite sales records and stored transaction data.
+- Recorded test results and documented observed issues and corrections.
+
+The test records are documented in the Week 6 testing workbook.
+
+### Week 7 — System Integration and Reproducibility
+
+- Documented the integration between the WPF interface, application components, and SQLite database.
+- Prepared dependency documentation.
+- Prepared the installation and execution guide.
+- Verified the project configuration and required .NET environment.
+- Cloned the project from its GitHub repository into a fresh directory.
+- Successfully restored NuGet dependencies.
+- Successfully built the cloned project.
+- Successfully launched the application from the cloned repository.
+- Executed a medicine sale using the cloned application.
+- Verified the calculated sale total and automatic stock update.
+- Restarted the application and verified that the updated stock quantity persisted in SQLite.
+
+### Week 7 Reproducibility Test Results
+
+| Test ID | Test Description | Result |
+|---|---|---|
+| R01 | Clone Repository | PASS |
+| R02 | Install Dependencies | PASS |
+| R03 | Configure Project | PASS |
+| R04 | Build Project | PASS |
+| R05 | Run Main Use Case | PASS |
+| R06 | Verify Data Persistence After Restart | PASS |
+
+**Demonstrated main use case:**
+
+- Medicine: Paracetamol
+- Initial quantity: 98
+- Sale quantity: 2
+- Unit price: 27.00
+- Sale total: 54.00
+- Quantity after sale: 96
+- Quantity after application restart: 96
+
+These results confirm that the cloned application can be restored, built, executed, and used to perform the demonstrated sales workflow while preserving the inventory update.
+
+The reproducibility tests were performed manually on a Windows environment.
+
+## 9. Environment and Dependencies
+
+The project targets:
+
+- Windows Desktop.
+- .NET 11 SDK.
+- .NET 11 Windows Desktop Runtime.
+- Microsoft.Data.Sqlite 11.0.0.
+
+The project configuration is defined in:
+
+`PharmacyManagementSystem/PharmacyManagementSystem.csproj`
+
+The verified development environment included:
+
+- .NET SDK 9.0.321
+- .NET SDK 11.0.100
+- Microsoft.NETCore.App 11.0.0
+- Microsoft.WindowsDesktop.App 11.0.0
+
+The .NET 11 SDK and Windows Desktop Runtime were available during the Week 7 reproducibility test.
+
+## 10. Database Design
+
+The application uses SQLite for local data storage.
+
+The current database contains the following main tables:
+
+- `Medicines`
+- `Sales`
+- `SaleItems`
+
+The database is initialized automatically when the application starts.
+
+The database file is stored at:
+
+`%LOCALAPPDATA%/PharmacyManagementSystem/pharmacy.db`
+
+Sample medicine records are inserted automatically when the Medicines table is empty.
+
+## 11. Installation and Launch Instructions
 
 ### Requirements
-- Windows operating system
-- Visual Studio 2022 or later
-- .NET SDK compatible with the project
-- NuGet package restore support
 
-### Run the Application Using Visual Studio
-1. Clone or download the repository.
-2. Open `PharmacyManagementSystem.slnx` in Visual Studio.
-3. Allow Visual Studio to restore the NuGet packages.
-4. Set `PharmacyManagementSystem` as the startup project.
-5. Press **F5** or click **Start** to run the application.
+- Windows operating system.
+- Compatible .NET SDK and Windows Desktop Runtime.
+- Git.
+- NuGet package restore support.
 
-### Run Using the .NET CLI
-Open a terminal in the project directory and execute:
+### Clone the Repository
+
+```bash
+git clone https://github.com/deya-ghanem/pharmacy-management-system.git
+```
+
+### Navigate to the Project Directory
+
+```bash
+cd pharmacy-management-system
+```
+
+### Restore Dependencies
 
 ```bash
 dotnet restore
-dotnet build
-dotnet run
 ```
 
-### Database Initialization
-The application uses SQLite for local data storage.
+### Build the Project
 
-- The database is created automatically when the application starts.
-- The database file is stored in the user's local application data directory:
-  `%LOCALAPPDATA%/PharmacyManagementSystem/pharmacy.db`
-- Sample medicine records are inserted automatically when the database is empty.
+```bash
+dotnet build
+```
 
-### Current Prototype Features
-- Search medicines by name.
-- Search medicines by barcode.
-- Display available medicine records.
-- Store medicine data locally using SQLite.
+### Run the Application
 
-### Development Documentation
+```bash
+dotnet run --project ./PharmacyManagementSystem/PharmacyManagementSystem.csproj
+```
 
-- Week 5 Stage 2: `PharmacyManagementSystem/docs/Week5/Development_Stage_2.md`
-- Week 5 Stage 3: `PharmacyManagementSystem/docs/Week5/Development_Stage_3.md`
-- Week 5 Evidence: `PharmacyManagementSystem/docs/Week5/evidence/`
+Alternatively, open `PharmacyManagementSystem.slnx` in a compatible version of Visual Studio, allow NuGet package restoration, and run the application.
 
-  
-**Note:** This is an initial working prototype. Sales management, inventory transactions, and other planned features have not yet been implemented.
+## 12. Testing and Validation
+
+Testing activities have been performed in multiple development stages.
+
+### Week 6
+
+Functional testing covered 20 test cases involving the main application features, validation behavior, and database operations.
+
+### Week 7
+
+Reproducibility testing covered:
+
+- Repository cloning.
+- Dependency restoration.
+- Project configuration.
+- Successful compilation.
+- Application execution.
+- Main sales workflow.
+- Data persistence after restarting the application.
+
+The documented results represent the tests actually performed. The project does not currently claim a comprehensive automated unit or integration test suite.
+
+## 13. Documentation Structure
+
+The project documentation includes:
+
+- `docs/design/` — Architecture and technical design documents.
+- `docs/weekly-progress/` — Weekly development progress records.
+- `docs/Week5/` — Week 5 development documentation.
+- `docs/Week6/` — Week 6 testing documentation and records.
+- `docs/Week7/` — Week 7 integration, dependencies, installation, and reproducibility documentation.
+
+## 14. Current Project Status
+
+The Pharmacy Management System has progressed from an initial medicine-search prototype into a working Windows desktop application with medicine management, sales processing, and SQLite inventory updates.
+
+The core workflows have been implemented and manually tested. Week 6 functional testing and Week 7 reproducibility testing have been completed for the documented test cases.
+
+Future development will focus on expanding pharmacy operations, improving the application architecture, and implementing additional management and reporting features.
+
+## 15. Future Improvements
+
+Potential future improvements include:
+
+- Authentication and role-based access control.
+- Supplier and customer management.
+- Purchase and stock replenishment workflows.
+- Low-stock and expiry notifications.
+- Advanced sales and inventory reporting.
+- Database backup and restore.
+- Improved separation of application services and business logic.
+- Automated unit and integration testing.
+- Performance and usability evaluation.
+
+---
+
+**Project:** Pharmacy Management System  
+**Platform:** Windows Desktop  
+**Language:** C#  
+**Framework:** WPF / .NET 11  
+**Database:** SQLite  
+**Repository:** https://github.com/deya-ghanem/pharmacy-management-system
