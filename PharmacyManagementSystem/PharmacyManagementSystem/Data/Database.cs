@@ -9,19 +9,38 @@ namespace PharmacyManagementSystem.Data
 {
     internal class Database
     {
-        private static readonly string DbPath =
+        // The production database location. This value is unchanged and is
+        // pinned by a test so existing user data is always found.
+        private static readonly string DefaultDbPath =
             Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "PharmacyManagementSystem",
                 "pharmacy.db"
             );
 
+        // Test seam (Phase 0): the application never calls UseDatabasePath, so
+        // at runtime the path is always DefaultDbPath. Automated tests use it to
+        // point at a temporary database so a real pharmacy.db is never touched.
+        private static string dbPath = DefaultDbPath;
+
+        internal static string DefaultPath => DefaultDbPath;
+
+        internal static string CurrentPath => dbPath;
+
+        internal static void UseDatabasePath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                throw new ArgumentException("Database path is required.", nameof(path));
+
+            dbPath = Path.GetFullPath(path);
+        }
+
         private static string ConnectionString =>
-            $"Data Source={DbPath};Foreign Keys=True";
+            $"Data Source={dbPath};Foreign Keys=True";
 
         public static void Initialize()
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(DbPath)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
 
             using var connection = new SqliteConnection(ConnectionString);
             connection.Open();

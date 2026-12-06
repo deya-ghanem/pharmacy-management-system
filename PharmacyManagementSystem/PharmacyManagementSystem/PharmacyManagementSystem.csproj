@@ -9,7 +9,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+    <!-- Version is managed centrally in the repository-root Directory.Packages.props -->
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets the characterization tests reach the internal Database class -->
+    <InternalsVisibleTo Include="PharmacyManagementSystem.Legacy.Tests" />
   </ItemGroup>
 
 </Project>

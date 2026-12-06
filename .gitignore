@@ -6,3 +6,16 @@
 **/Release/
 *.user
 *.suo
+
+# --- Real pharmacy data protection (added in Phase 0) ---
+# Local databases must never be committed. The only allowed exception is the
+# synthetic test fixture below.
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+!tests/PharmacyManagementSystem.Legacy.Tests/Fixtures/v0_baseline_fixture.db
+TestResults/
+coverage*.xml
