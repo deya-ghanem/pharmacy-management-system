@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  SOLUTION: PharmacyManagementSystem/PharmacyManagementSystem.slnx
+
+jobs:
+  build-and-test:
+    # WPF (net11.0-windows) only builds on Windows.
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Guard - no database files may be committed
+        shell: bash
+        run: |
+          unexpected=$(git ls-files | grep -iE '\.(db|db-wal|db-shm|db-journal|sqlite|sqlite3)$' \
+            | grep -v '^tests/PharmacyManagementSystem.Legacy.Tests/Fixtures/v0_baseline_fixture.db$' || true)
+          if [ -n "$unexpected" ]; then
+            echo "Database files must never be committed (real pharmacy data risk):"
+            echo "$unexpected"
+            exit 1
+          fi
+          echo "OK: only the synthetic test fixture is tracked."
+
+      - name: Set up .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Show SDK
+        run: dotnet --info
+
+      - name: Restore
+        run: dotnet restore ${{ env.SOLUTION }}
+
+      - name: Build
+        run: dotnet build ${{ env.SOLUTION }} --configuration Release --no-restore
+
+      - name: Test
+        run: >
+          dotnet test ${{ env.SOLUTION }} --configuration Release --no-build
+          --logger "trx;LogFileName=test-results.trx"
+          --results-directory TestResults
+          --collect:"XPlat Code Coverage"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/**
+          if-no-files-found: warn
+
+      # Informational in Phase 0: reports known-vulnerable packages without failing the build.
+      - name: Vulnerable package report
+        continue-on-error: true
+        shell: bash
+        run: |
+          dotnet list PharmacyManagementSystem/PharmacyManagementSystem/PharmacyManagementSystem.csproj package --vulnerable --include-transitive
+          dotnet list tests/PharmacyManagementSystem.Legacy.Tests/PharmacyManagementSystem.Legacy.Tests.csproj package --vulnerable --include-transitive
